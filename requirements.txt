@@ -1,0 +1,5 @@
+flask
+flask-cors
+crewai
+python-dotenv
+langchain-google-genai

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WeightGPT — AI Fitness Coach</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { margin: 0; background: #0b0f1a; color: #eaeaea; }
+
+    header {
+      background: linear-gradient(90deg, #0d47ff, #00c6ff);
+      padding: 20px;
+      text-align: center;
+    }
+
+    header h1 { margin: 0; font-size: 28px; }
+    header p { opacity: 0.9; }
+
+    .container { padding: 20px; max-width: 800px; margin: auto; }
+
+    h2 { color: #00c6ff; margin-top: 25px; }
+
+    .box {
+      background: #121a2f;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 15px;
+      border-left: 4px solid #00c6ff;
+    }
+
+    label { display: block; margin-top: 10px; }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: none;
+      outline: none;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px;
+      width: 100%;
+      border: none;
+      border-radius: 6px;
+      background: #00c6ff;
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover { background: #0d47ff; color: #fff; }
+
+    #messages {
+      height: 300px;
+      overflow-y: auto;
+      background: #0b1022;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .user { text-align: right; color: #4fc3f7; margin: 6px 0; }
+    .ai { text-align: left; color: #81c784; margin: 6px 0; white-space: pre-wrap; }
+
+    footer {
+      text-align: center;
+      margin: 30px 0;
+      font-size: 13px;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>WeightGPT</h1>
+  <p>Your AI Fitness & Diet Coach</p>
+</header>
+
+<div class="container">
+
+  <h2>Enter Your Details</h2>
+  <div class="box">
+    <label>Age</label>
+    <input type="number" id="age">
+
+    <label>Gender</label>
+    <select id="gender">
+      <option value="">Select</option>
+      <option>Male</option>
+      <option>Female</option>
+      <option>Other</option>
+    </select>
+
+    <label>Height (cm)</label>
+    <input type="number" id="height">
+
+    <label>Weight (kg)</label>
+    <input type="number" id="weight">
+
+    <label>Goal</label>
+    <select id="goal">
+      <option value="">Select</option>
+      <option>Weight Loss</option>
+      <option>Maintain Weight</option>
+      <option>Muscle Gain</option>
+    </select>
+
+    <button onclick="getSuggestions()">Get AI Suggestions</button>
+  </div>
+
+  <h2>Chat with WeightGPT</h2>
+  <div class="box">
+    <div id="messages"></div>
+
+    <input type="text" id="chatInput" placeholder="Ask anything about fitness...">
+    <button onclick="sendChat()">Send</button>
+  </div>
+
+</div>
+
+<footer>
+  © 2026 WeightGPT — General fitness guidance 
+</footer>
+
+<script>
+async function getSuggestions() {
+  const age = document.getElementById("age").value;
+  const gender = document.getElementById("gender").value;
+  const height = document.getElementById("height").value;
+  const weight = document.getElementById("weight").value;
+  const goal = document.getElementById("goal").value;
+
+  if (!age || !gender || !height || !weight || !goal) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  const messages = document.getElementById("messages");
+
+  // show user submitted info
+  messages.innerHTML += `<div class="user"><b>You submitted your details</b></div>`;
+
+  try {
+    const res = await fetch("/suggestions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ age, gender, height, weight, goal, activity: "Moderate" })
+    });
+
+    if (!res.ok) throw new Error("Server error");
+
+    const data = await res.json();
+    messages.innerHTML += `<div class="ai"><b>WeightGPT:</b> ${data.suggestions}</div>`;
+    messages.scrollTop = messages.scrollHeight;
+
+  } catch (err) {
+    messages.innerHTML += `<div class="ai"><b>Error:</b> Could not reach server</div>`;
+  }
+}
+
+async function sendChat() {
+  const input = document.getElementById("chatInput");
+  const msg = input.value.trim();
+
+  if (!msg) {
+    alert("Please type a message");
+    return;
+  }
+
+  const messages = document.getElementById("messages");
+
+  messages.innerHTML += `<div class="user"><b>You:</b> ${msg}</div>`;
+  messages.scrollTop = messages.scrollHeight;
+  input.value = "";
+
+  try {
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg })
+    });
+
+    if (!res.ok) throw new Error("Server error");
+
+    const data = await res.json();
+    messages.innerHTML += `<div class="ai"><b>WeightGPT:</b> ${data.ai_response}</div>`;
+    messages.scrollTop = messages.scrollHeight;
+
+  } catch (err) {
+    messages.innerHTML += `<div class="ai"><b>Error:</b> Could not reach server</div>`;
+  }
+}
+</script>
+
+
+
+</body>
+</html>
